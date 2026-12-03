@@ -8,20 +8,30 @@ import os
 import sys
 from pathlib import Path
 
-ENTRY = (
+SETUP = (
     "Our office is open-plan for transparency: my deadline is "
-    "public property, but whoever keeps moving it is in witness "
-    "protection."
+    "public property, "
 )
+PUNCHLINE = "but whoever keeps moving it is in witness protection."
+ENTRY = SETUP + PUNCHLINE
 MAX_CHARS = 200
 
 
+def validate(entry: str) -> str | None:
+    """Return a gate-failure message, or None when the entry passes."""
+    if not 1 <= len(entry) <= MAX_CHARS or not entry.strip():
+        return f"entry fails the gate: {len(entry)} chars"
+    if "\n" in entry or "\r" in entry or entry != entry.strip():
+        return "entry must be one unpadded line"
+    if not SETUP.strip() or not PUNCHLINE.strip():
+        return "setup and punchline must both be present"
+    return None
+
+
 def main() -> int:
-    if not 1 <= len(ENTRY) <= MAX_CHARS or not ENTRY.strip():
-        print(f"entry fails the gate: {len(ENTRY)} chars", file=sys.stderr)
-        return 1
-    if "\n" in ENTRY or "\r" in ENTRY or ENTRY != ENTRY.strip():
-        print("entry must be one unpadded line", file=sys.stderr)
+    problem = validate(ENTRY)
+    if problem is not None:
+        print(problem, file=sys.stderr)
         return 1
     out_dir = Path(os.environ.get("OUTPUT_DIR", "/output"))
     out_dir.mkdir(parents=True, exist_ok=True)
